@@ -1,0 +1,26 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BoothBell | Local queue</title>
+<style>
+*{box-sizing:border-box}body{background:#111d37;color:white;font:17px system-ui;margin:0}main{width:min(980px,94%);margin:auto}header,footer,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:24px 0}b{font-size:26px;letter-spacing:-1px}article{background:#befad7;color:#17253f;text-align:center;border-radius:30px;padding:28px 10px}h1{font-size:clamp(20px,3vw,36px);margin:0}strong{font:900 clamp(96px,16vw,184px)/1.22 Consolas,monospace;letter-spacing:-.04em}button{border:1px solid #7c92be;background:#24375a;color:white;font:bold 16px system-ui;padding:15px;border-radius:14px;cursor:pointer}button:disabled{opacity:.46;cursor:default}button:first-child{background:#ffbf77;color:#111d37}button:focus-visible{outline:3px solid white}section{margin:20px 0}section button{flex:auto}footer{padding:16px;background:#203152;border-radius:15px}p{font-size:15px;line-height:1.6;overflow-wrap:anywhere}small{color:#c9dafa}details{margin:20px 0}summary{cursor:pointer}
+</style><main><header><b>◖ BoothBell</b><small>Single desk / एक काउंटर</small></header>
+<article aria-live=polite><h1>Now serving · <span lang=hi>अभी बारी है</span></h1><strong id=token>—</strong><div id=line></div></article>
+<section><button id=issue>Issue ticket</button><button id=next>Call next</button><button id=finish>Complete</button><button id=hold>Set aside</button><button id=recall>Recall oldest</button><button id=undo>Undo</button></section>
+<footer><span id=last></span><span id=done></span><button id=demo>Load example</button></footer>
+<p id=log></p><details open><summary>How to run a desk</summary><p>Start with blank paper. Issue a ticket, write the displayed number and give it to the visitor. Call next, then complete or set the ticket aside. Recall the oldest missed number between turns. Undo reverses one step at a time. Retrieve a paper ticket before undoing its issue.</p><p>One tab, one operator, up to 999 tickets. No names or phone numbers. Reload clears this session. Keep a paper tally and provide an alternative for visitors unable to see the display.</p></details></main>
+<script src=model.js></script><script>
+let historyList=[empty]
+const $=n=>document.getElementById(n),id=n=>n?'B'+String(n).padStart(3,'0'):'—'
+function show(){
+ const s=historyList.at(-1)
+ $('token').textContent=id(s.now)
+ $('line').textContent='Waiting / प्रतीक्षा में '+(s.last-s.cursor)+'   •   Set aside / रुके हुए '+s.held.length
+ $('last').textContent='Last issued '+id(s.last);$('done').textContent='Completed '+s.done
+ $('log').textContent='Set aside in order   '+(s.held.map(id).join(', ')||'—')
+ for(const a of ['issue','next','finish','hold','recall']){
+ $(a).disabled=move(s,a)===s
+ $(a).onclick=()=>{historyList.push(move(s,a));show()}
+ }
+ $('undo').disabled=historyList.length===1;$('demo').disabled=s.last>0
+}
+$('undo').onclick=()=>{historyList.pop();show()}
+$('demo').onclick=()=>{for(const a of ['issue','issue','issue','next','hold','next'])historyList.push(move(historyList.at(-1),a));show()};show()
+</script></html>
